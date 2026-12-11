@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every screen is per-user and per-workspace, so pages render on each request.
+  serverExternalPackages: ["@node-rs/argon2", "pg", "pg-boss"],
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MGRS Platform — AI Lead Conversion
 
-## Getting Started
+One engine for every industry: leads come in, the AI calls within 60 seconds, follows up on WhatsApp,
+qualifies them, hands them to sales, and shows everything on one dashboard.
+The full specification is in [`docs/MGRS_Product_Requirements_v1.pdf`](docs/MGRS_Product_Requirements_v1.pdf).
 
-First, run the development server:
+## Status
+
+| Build week | Scope | Status |
+|---|---|---|
+| 1 | Accounts, workspaces, roles, database with per-client isolation, Playbook format + validator, presets, worker, CI | ✅ Done |
+| 2–3 | Lead intake (form, CSV, webhook, Meta Lead Ads), duplicate handling, CRM screens | Next |
+| 3–5 | Engine, OmniDimension voice calls, AI scoring and summaries | |
+| 5–6 | WhatsApp (Meta Cloud API), AI chat, inbox | |
+| 7–10 | Booking, notifications, dashboard, Playbook editor, launch hardening | |
+
+## Run it on a computer
+
+Needs Node.js 22 and PostgreSQL 16.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env        # then fill in the three values
+npm run db:migrate          # creates tables + row-level security
+npm run dev                 # web app on http://localhost:3000
+npm run worker              # background jobs (second terminal)
+npm test                    # automated tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy on Railway
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. New project → **Deploy from GitHub repo** → this repository.
+2. Add a **PostgreSQL** database to the project.
+3. On the app service, set variables:
+   - `DATABASE_URL` = the Postgres `DATABASE_URL` (reference variable)
+   - `APP_DB_PASSWORD` = a long random password
+   - `APP_DATABASE_URL` = the same URL but with user `mgrs_app` and that password
+4. The web service uses `railway.json` (builds, runs migrations, starts).
+5. Add a second service from the same repo for the worker with start command `npm run start:worker` and the same variables.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Rules for everyone working on this code
 
-## Learn More
+- **Never write industry-specific code.** Industries differ only by Playbook settings (`presets/*.json`).
+  Something new = a general step type, field type, connector or setting.
+- **All client data goes through `withWorkspace()`** (`src/db/client.ts`). Row-level security in the database
+  blocks one client from ever seeing another's data; a test fails if a new table forgets it.
+- **Every ticket names a requirement ID** from the PRD (e.g. `INT-08`) and meets its "done when" test.
+- **Outside services only through `src/providers/`** interfaces, with a fake for tests.
 
-To learn more about Next.js, take a look at the following resources:
+## Code map
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/            screens and API routes (Next.js)
+src/worker/         background jobs (pg-boss)
+src/db/             schema, database client, row-level security
+src/modules/        platform (auth), playbook (schema, validator, conditions), crm (pipelines)
+src/providers/      VoiceProvider / MessagingProvider / LLMProvider interfaces + fakes
+presets/            real-estate, clinic, hiring Playbooks
+scripts/migrate.ts  migrations + row-level security
+tests/              automated tests
+```

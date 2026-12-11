@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "labels": { "contact": "Candidate", "contact_plural": "Candidates", "opportunity": "Application", "pipeline": "Position",
+    "outcomes": { "positive": "Shortlisted", "warm": "Maybe", "negative": "Not a fit" } },
+  "fields": [
+    { "key": "experience_years", "label": "Experience (years)", "type": "number", "ask": true },
+    { "key": "current_ctc", "label": "Current CTC (₹)", "type": "money", "ask": true, "is_pii": true },
+    { "key": "expected_ctc", "label": "Expected CTC (₹)", "type": "money", "ask": true, "is_pii": true },
+    { "key": "notice_days", "label": "Notice period (days)", "type": "number", "ask": true },
+    { "key": "open_to_location", "label": "Open to job location", "type": "boolean", "ask": true }
+  ],
+  "agent": {
+    "persona_name": "Meera",
+    "company_name": "Your Company",
+    "languages": ["en", "hi", "te"],
+    "opening_line": "Hi {name}, this is {persona}, a recruiter from {company}, about the {pipeline} role. Is this a good time for two minutes?"
+  },
+  "scoring": {
+    "positive": "interested && experience_years >= 3 && notice_days <= 60 && open_to_location",
+    "warm": "interested && !positive",
+    "negative": "!interested || wrong_number"
+  },
+  "stages": [
+    { "name": "Sourced" }, { "name": "Screened" }, { "name": "Interview" }, { "name": "Offer" },
+    { "name": "Joined", "type": "won" }, { "name": "Rejected", "type": "lost" }, { "name": "Withdrew", "type": "lost" }
+  ],
+  "steps": [
+    { "on": "created", "do": ["whatsapp_template:job_intro", "wait:10m", "call"] },
+    { "on": "call.no_answer", "do": "whatsapp_ai", "then": "retry_call:4h" },
+    { "on": "callback.requested", "do": "schedule_callback" },
+    { "on": "outcome.positive", "do": ["move_stage:Screened", "book:interview_panel", "notify:rep"] },
+    { "on": "outcome.negative", "do": ["move_stage:Rejected", "whatsapp_template:polite_close", "stop"] },
+    { "on": "booking.no_show", "do": "whatsapp_template:reschedule_interview" },
+    { "on": "goal.reached", "do": ["whatsapp_template:position_closed", "close_pipeline"] }
+  ],
+  "policy": { "hours": { "start": "10:00", "end": "19:00" }, "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "purpose": "service", "max_attempts": 2, "cooldown_hours": 24 },
+  "guardrails": { "never": ["promise a job or salary", "ask about religion, caste, marital status or age"], "approval_needed": ["offer letter"] },
+  "goal": { "type": "target", "target": 3 },
+  "kpis": ["time_to_fill", "interview_show_rate"]
+}

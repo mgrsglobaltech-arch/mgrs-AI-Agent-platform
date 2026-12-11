@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "labels": { "contact": "Buyer", "contact_plural": "Buyers", "opportunity": "Enquiry", "pipeline": "Project" },
+  "fields": [
+    { "key": "bhk", "label": "BHK", "type": "select", "options": ["2", "3", "4", "Villa"], "ask": true, "question": "Are you looking for a 2, 3 or 4 BHK?" },
+    { "key": "budget", "label": "Budget (₹)", "type": "money", "ask": true, "question": "Roughly what budget are you planning?" },
+    { "key": "timeline_months", "label": "Buying in (months)", "type": "number", "ask": true, "question": "When are you planning to buy?" },
+    { "key": "location", "label": "Preferred location", "type": "text", "ask": true }
+  ],
+  "agent": {
+    "persona_name": "Ravi",
+    "company_name": "Your Company",
+    "languages": ["en", "te", "hi"],
+    "opening_line": "Hi {name}, this is {persona} from {company}. You enquired about our project on {source} — is now a good time?"
+  },
+  "scoring": {
+    "positive": "interested && budget >= 8000000 && timeline_months <= 3",
+    "warm": "interested && !positive",
+    "negative": "!interested || wrong_number"
+  },
+  "stages": [
+    { "name": "New" }, { "name": "Contacted" }, { "name": "Qualified" }, { "name": "Site visit booked" },
+    { "name": "Booked", "type": "won" }, { "name": "Lost", "type": "lost" }, { "name": "Unreachable", "type": "lost" }
+  ],
+  "steps": [
+    { "on": "created", "do": "call" },
+    { "on": "call.no_answer", "do": ["whatsapp_template:missed_call", "whatsapp_ai"], "then": "retry_call:3h" },
+    { "on": "callback.requested", "do": "schedule_callback" },
+    { "on": "outcome.positive", "do": ["move_stage:Qualified", "assign", "notify:rep", "book:site_visit", "send_file:brochure"] },
+    { "on": "outcome.warm", "do": ["move_stage:Contacted", "wait:3d", "whatsapp_template:nurture"] },
+    { "on": "outcome.negative", "do": ["move_stage:Lost", "stop"] },
+    { "on": "booking.confirmed", "do": "move_stage:Site visit booked" }
+  ],
+  "policy": { "hours": { "start": "09:00", "end": "21:00" }, "purpose": "promotional", "max_attempts": 3, "cooldown_hours": 4 },
+  "guardrails": { "never": ["promise discounts or offers", "give legal or loan advice"], "approval_needed": ["price quote"] },
+  "goal": { "type": "continuous" },
+  "kpis": ["site_visit_rate"]
+}

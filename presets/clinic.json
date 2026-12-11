@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "labels": { "contact": "Patient", "contact_plural": "Patients", "opportunity": "Enquiry", "pipeline": "Campaign" },
+  "fields": [
+    { "key": "concern", "label": "Concern", "type": "text", "ask": true, "question": "What would you like the doctor to help with?" },
+    { "key": "preferred_time", "label": "Preferred time", "type": "select", "options": ["Morning", "Afternoon", "Evening"], "ask": true },
+    { "key": "first_visit", "label": "First visit", "type": "boolean", "ask": true }
+  ],
+  "agent": {
+    "persona_name": "Anu",
+    "company_name": "Your Clinic",
+    "languages": ["en", "te", "hi"],
+    "opening_line": "Hi {name}, this is {persona} from {company}. You asked about an appointment — can I help you book one?"
+  },
+  "scoring": {
+    "positive": "interested && concern != null",
+    "warm": "interested && !positive",
+    "negative": "!interested || wrong_number"
+  },
+  "stages": [
+    { "name": "New" }, { "name": "Contacted" }, { "name": "Appointment booked" },
+    { "name": "Visited", "type": "won" }, { "name": "Not interested", "type": "lost" }
+  ],
+  "steps": [
+    { "on": "created", "do": "call" },
+    { "on": "call.no_answer", "do": ["whatsapp_template:missed_call", "whatsapp_ai"], "then": "retry_call:2h" },
+    { "on": "callback.requested", "do": "schedule_callback" },
+    { "on": "outcome.positive", "do": ["book:doctor", "move_stage:Appointment booked", "notify:rep"] },
+    { "on": "outcome.negative", "do": ["move_stage:Not interested", "stop"] },
+    { "on": "booking.no_show", "do": ["whatsapp_template:missed_appointment", "create_task"] }
+  ],
+  "policy": { "hours": { "start": "09:00", "end": "20:00" }, "purpose": "service", "max_attempts": 2, "cooldown_hours": 4 },
+  "guardrails": { "never": ["diagnose or suggest medicines", "quote treatment outcomes"], "approval_needed": [] },
+  "goal": { "type": "continuous" },
+  "kpis": ["show_rate"]
+}

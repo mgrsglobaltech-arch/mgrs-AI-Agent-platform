@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MGRS Global — Product Requirements Document (MVP v1.0)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  @page :first { margin: 0; }
+  :root{
+    --ink:#161616; --body:#3a3a3a; --muted:#6b6b6b; --line:#e4e4e4;
+    --orange:#D9541A; --orange-dk:#B8460F; --peach:#FDF1EA; --peach-line:#F6D3BF;
+    --dark:#1a1a1a; --soft:#f6f6f5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Inter",sans-serif;color:var(--body);font-size:10pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h1,h2,h3,h4{font-family:"Inter Display","Inter",sans-serif;color:var(--ink);margin:0}
+  h2{font-size:23pt;line-height:1.15;font-weight:700;letter-spacing:-.01em;margin:4px 0 10px}
+  h3{font-size:13.5pt;font-weight:700;margin:18px 0 6px}
+  h4{font-size:10.5pt;font-weight:700;margin:12px 0 4px}
+  p{margin:0 0 8px}
+  ul{margin:4px 0 8px;padding-left:0;list-style:none}
+  ul li{position:relative;padding-left:16px;margin:3px 0}
+  ul li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;background:var(--orange);transform:rotate(45deg)}
+  code,.mono,pre,td.id{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+  code,.mono{font-family:"JetBrains Mono",monospace;font-size:8.6pt}
+  code{background:#f2f0ee;padding:1px 4px;border-radius:3px;color:#7a2f0b}
+  .kicker{font-size:8.5pt;letter-spacing:.14em;font-weight:700;color:var(--orange);text-transform:uppercase}
+  .lead{font-size:11pt;color:#444}
+  .section{break-before:page;padding-top:2px}
+  .avoid{break-inside:avoid}
+
+  /* cover */
+  .cover{background:var(--dark);color:#fff;padding:22mm 18mm 18mm;position:relative;overflow:hidden;height:118mm}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Inter Display";font-weight:700;letter-spacing:.18em;font-size:13pt}
+  .diamond{width:14px;height:14px;background:var(--orange);transform:rotate(45deg);display:inline-block}
+  .cover .kicker{color:#F29A6B;margin-top:22mm}
+  .cover h1{color:#fff;font-size:34pt;line-height:1.08;font-weight:700;margin:8px 0 12px;max-width:135mm}
+  .cover .sub{color:#d6d6d6;font-size:12pt;max-width:130mm}
+  .cover .meta{display:flex;gap:14px;align-items:center;color:#bdbdbd;font-size:9pt;margin-top:12mm}
+  .cover .meta .d{width:8px;height:8px;background:var(--orange);transform:rotate(45deg)}
+  .deco1{position:absolute;right:-28mm;top:-8mm;width:78mm;height:78mm;border:1.5px solid #8a3a14;transform:rotate(45deg)}
+  .deco2{position:absolute;right:2mm;top:24mm;width:26mm;height:26mm;background:var(--orange);transform:rotate(45deg)}
+  .cover-body{padding:12mm 18mm 0}
+
+  /* cards */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;break-inside:avoid}
+  .card .label{font-size:7.8pt;letter-spacing:.12em;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+  .card .big{font-size:10.5pt;color:var(--ink)}
+  .step{display:flex;gap:10px;align-items:flex-start}
+  .num{flex:0 0 auto;width:24px;height:24px;border-radius:6px;background:var(--orange);color:#fff;font-weight:700;font-size:9pt;display:flex;align-items:center;justify-content:center}
+  .callout{background:var(--peach);border:1px solid var(--peach-line);border-radius:10px;padding:12px 16px;margin:12px 0;break-inside:avoid}
+  .callout .kicker{color:var(--orange-dk)}
+  .callout .q{font-family:"Inter Display";font-weight:600;font-size:12pt;color:var(--ink);margin-top:4px}
+  .dark{background:var(--dark);color:#eee;border-radius:10px;padding:13px 16px;margin:12px 0;break-inside:avoid}
+  .dark .kicker{color:#F29A6B}
+  .dark .q{font-family:"Inter Display";font-weight:600;font-size:11.5pt;color:#fff;margin-top:4px}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:8.9pt}
+  thead th{background:#f3f2f0;color:var(--ink);text-align:left;font-weight:700;padding:6px 8px;border-bottom:1px solid #d9d9d9}
+  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr{break-inside:avoid}
+  td.id{font-family:"JetBrains Mono";font-size:8pt;color:var(--orange-dk);white-space:nowrap;font-weight:600}
+  .pri{display:inline-block;font-size:7.4pt;font-weight:700;padding:1px 6px;border-radius:9px;white-space:nowrap}
+  .must{background:#1a1a1a;color:#fff}
+  .should{background:#F6D3BF;color:#7a2f0b}
+  .next{background:#ececec;color:#555}
+  .ok{color:#1d7a3a;font-weight:700}
+  .warn{color:#B8460F;font-weight:700}
+  .modhead{display:flex;align-items:center;gap:10px;margin:18px 0 4px;break-after:avoid}
+  .modbadge{background:var(--dark);color:#fff;font-family:"JetBrains Mono";font-size:8.5pt;font-weight:700;padding:5px 8px;border-radius:6px}
+  .modhead h3{margin:0}
+  .modintro{color:#555;margin:2px 0 4px}
+
+  pre{font-family:"JetBrains Mono",monospace;font-size:7.9pt;line-height:1.45;background:#1b1b1b;color:#eaeaea;padding:12px 14px;border-radius:10px;white-space:pre;overflow:hidden;break-inside:avoid;margin:8px 0 12px}
+  pre .c{color:#9a9a9a} pre .k{color:#F29A6B} pre .s{color:#9fd39f}
+
+  /* architecture diagram */
+  .arch{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fcfcfb;break-inside:avoid}
+  .arch .pb{background:var(--peach);border:1px solid var(--peach-line);border-radius:8px;padding:8px 10px;text-align:center;font-size:8.8pt}
+  .arch .pb b{color:var(--orange-dk)}
+  .arch .row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+  .arch .box{background:#fff;border:1px solid #dcdcdc;border-radius:8px;padding:7px;font-size:7.9pt;line-height:1.35;min-height:70px}
+  .arch .box b{display:block;color:var(--ink);font-size:8.4pt;margin-bottom:2px}
+  .arch .box .n{color:var(--orange);font-weight:700}
+  .arch .base{background:var(--dark);color:#eee;border-radius:8px;padding:8px 10px;font-size:8.2pt;text-align:center}
+  .arch .prov{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+  .arch .prov div{border:1px dashed #c9c9c9;border-radius:8px;padding:6px;text-align:center;font-size:7.8pt;background:#fff}
+  .arrow{text-align:center;color:var(--orange);font-size:10pt;line-height:1;margin:2px 0}
+
+  .toc{columns:2;column-gap:20px;font-size:10pt}
+  .toc div{padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+  .toc b{color:var(--orange);font-family:"JetBrains Mono";font-size:9pt;margin-right:8px}
+  .small{font-size:8.5pt;color:var(--muted)}
+  .endnote{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:8.5pt;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="deco1"></div><div class="deco2"></div>
+  <div class="brand"><span class="diamond"></span>MGRS GLOBAL</div>
+  <div class="kicker">Product Requirements Document · MVP v1.0</div>
+  <h1>AI Lead Conversion Platform</h1>
+  <div class="sub">One engine for every industry. What the developers build, how it fits together, and how we know each part is done.</div>
+  <div class="meta"><span>12 modules · 130+ requirements</span><span class="d"></span><span>10-week in-house build</span><span class="d"></span><span>December 2026</span></div>
+</div>
+
+<div class="cover-body">
+  <div class="kicker">How to read this document</div>
+  <h2 style="font-size:19pt">Built for the developers who build it</h2>
+  <p class="lead">Every requirement has an <b>ID</b> (e.g. <code>ENG-06</code>), a <b>priority</b> and a <b>done-when</b> test. Use the IDs in tickets, commits and pull requests. If something is not in this document, it is not in the MVP.</p>
+  <div class="grid3" style="margin-top:10px">
+    <div class="card"><div class="label">Priority</div><span class="pri must">MUST</span><div class="small" style="margin-top:4px">Needed for the MVP launch with 3 pilot clients.</div></div>
+    <div class="card"><div class="label">Priority</div><span class="pri should">SHOULD</span><div class="small" style="margin-top:4px">Build in the MVP if time allows. Do not block launch.</div></div>
+    <div class="card"><div class="label">Priority</div><span class="pri next">NEXT</span><div class="small" style="margin-top:4px">After pilots are live. Design for it, do not build it.</div></div>
+  </div>
+  <h4 style="margin-top:14px">Contents</h4>
+  <div class="toc">
+    <div><b>01</b>Product summary &amp; scope</div>
+    <div><b>02</b>The one-engine principle</div>
+    <div><b>03</b>Users &amp; roles</div>
+    <div><b>04</b>System architecture &amp; tech stack</div>
+    <div><b>05</b>Data model</div>
+    <div><b>06</b>Playbook specification</div>
+    <div><b>07</b>Functional requirements (12 modules)</div>
+    <div><b>08</b>Key end-to-end flows</div>
+    <div><b>09</b>Integrations &amp; webhooks</div>
+    <div><b>10</b>Non-functional requirements</div>
+    <div><b>11</b>Industry validation</div>
+    <div><b>12</b>Build plan &amp; definition of done</div>
+    <div><b>13</b>Open items, risks &amp; out of scope</div>
+    <div><b>A</b>User story traceability · Glossary</div>
+  </div>
+</div>
+
+<!-- ============ 01 SUMMARY ============ -->
+<div class="section">
+  <div class="kicker">01 · Product summary</div>
+  <h2>Every lead contacted in under a minute, qualified and handed to sales</h2>
+  <p class="lead">MGRS Global is a multi-tenant SaaS platform. It takes leads from any source, calls them within 60 seconds with an AI voice agent (in the owner's cloned voice), continues on WhatsApp when they don't answer, qualifies them as Positive / Warm / Negative, hands the good ones to the right sales rep with full context, and shows the whole journey on one dashboard.</p>
+
+  <h3>The core loop (what the MVP must do end to end)</h3>
+  <div class="grid3">
+    <div class="card step"><span class="num">1</span><div><b>Capture.</b> A lead arrives from Meta Lead Ads, a website form, CSV, webhook or email/CV.</div></div>
+    <div class="card step"><span class="num">2</span><div><b>Call.</b> The AI voice agent calls within 60 s (inside allowed hours).</div></div>
+    <div class="card step"><span class="num">3</span><div><b>Qualify.</b> Answers become fields, a score and a Positive / Warm / Negative outcome with a reason.</div></div>
+    <div class="card step"><span class="num">4</span><div><b>Follow up.</b> No answer → WhatsApp AI continues the conversation, then retries the call.</div></div>
+    <div class="card step"><span class="num">5</span><div><b>Hand over.</b> Positive leads are assigned to a rep with summary, transcript and recording, and booked if needed.</div></div>
+    <div class="card step"><span class="num">6</span><div><b>Measure.</b> The dashboard shows leads, outcomes and cost per qualified lead by campaign.</div></div>
+  </div>
+
+  <h3>MVP scope</h3>
+  <table>
+    <thead><tr><th style="width:50%">In the MVP</th><th>Not in the MVP</th></tr></thead>
+    <tbody>
+      <tr><td>Multi-tenant workspaces, roles, row-level data isolation</td><td>Meta Ads campaign <i>management</i> (creating/editing ads)</td></tr>
+      <tr><td>Intake: Meta Lead Ads, website form, CSV, webhook, email/CV</td><td>Zoho / HubSpot / Salesforce sync (NEXT)</td></tr>
+      <tr><td>Playbook setup (one engine, configured per use case) + 3 presets</td><td>Google / Outlook calendar sync (NEXT)</td></tr>
+      <tr><td>AI voice calls via OmniDimension, voice clone with consent</td><td>Razorpay self-serve billing (NEXT; invoice manually)</td></tr>
+      <tr><td>WhatsApp via Meta Cloud API: AI chat, templates, inbox, takeover</td><td>White-label partner portal (data model ready, screens NEXT)</td></tr>
+      <tr><td>AI extraction, scoring, summaries, knowledge answers, guardrails</td><td>Playbook simulator, visual drag-and-drop workflow builder</td></tr>
+      <tr><td>CRM: pipelines, lead timeline, assignment, mobile rep view</td><td>Native mobile apps (responsive web is enough)</td></tr>
+      <tr><td>Booking with resources &amp; capacity, callbacks, reminders</td><td>Debt collection; banks/insurers needing 1600-series migration</td></tr>
+      <tr><td>Dashboard by campaign, usage tracking &amp; plan limits</td><td>Non-English UI</td></tr>
+      <tr><td>Compliance core: consent, opt-out, calling hours, AI disclosure, audit</td><td>Running our own telephony / speech stack</td></tr>
+    </tbody>
+  </table>
+
+  <div class="dark">
+    <div class="kicker">Success criteria for the MVP</div>
+    <div class="q">3 pilot clients live · 95% of in-hours leads called within 60 s · zero lost leads · a new client set up in under 1 hour without a developer.</div>
+  </div>
+</div>
+
+<!-- ============ 02 PRINCIPLE ============ -->
+<div class="section">
+  <div class="kicker">02 · The one-engine principle</div>
+  <h2>No industry modules. One engine, configured by a Playbook.</h2>
+  <p class="lead">Every business does the same thing: get people from a <b>source</b>, <b>talk</b> to them, <b>collect answers</b>, take an <b>action</b>, move them toward a <b>goal</b>, and <b>measure</b> it. Only the words, questions and rules change, and those live in data, not code.</p>
+
+  <table>
+    <thead><tr><th>Platform concept</th><th>Real estate</th><th>Hiring</th><th>Clinic</th><th>Home loans</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pipeline</b> (a goal)</td><td>Kokapet villa project</td><td>React Developer ×3</td><td>Dental appointments</td><td>Home loan campaign</td></tr>
+      <tr><td><b>Contact</b></td><td>Buyer</td><td>Candidate</td><td>Patient</td><td>Applicant</td></tr>
+      <tr><td><b>Fields</b> asked</td><td>Budget, BHK, timeline</td><td>Experience, CTC, notice</td><td>Problem, preferred time</td><td>Income, loan amount</td></tr>
+      <tr><td><b>Action</b></td><td>Book site visit</td><td>Book interview</td><td>Book appointment</td><td>Collect documents</td></tr>
+      <tr><td><b>Goal</b> type</td><td>Continuous</td><td>Target (fill 3)</td><td>Continuous</td><td>Continuous</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="kicker">The rule every developer follows</div>
+    <div class="q">Never write <code>if (industry === …)</code>. If one industry needs something new, build it as a general step type, field type, connector or setting that every industry can use.</div>
+  </div>
+
+  <h3>What counts as configuration vs code</h3>
+  <div class="grid2">
+    <div class="card"><div class="label">Configuration (Playbook, no developer)</div>
+      <ul><li>Screen labels (Buyer, Candidate, Patient)</li><li>Fields and questions</li><li>Scoring rules and outcome names</li><li>Stages</li><li>Steps, waits, retries, conditions</li><li>Knowledge base, guardrails</li><li>Calling hours, languages, voice</li><li>Assignment rules</li></ul></div>
+    <div class="card"><div class="label">Code (general features, built once)</div>
+      <ul><li>A new step type (e.g. <code>send_payment_link</code>)</li><li>A new field type (e.g. <code>file</code>, <code>date_range</code>)</li><li>A new intake connector (e.g. Shopify)</li><li>A new channel provider (e.g. SMS)</li><li>A new metric type</li><li>Platform features (billing, roles, compliance)</li></ul></div>
+  </div>
+</div>
+
+<!-- ============ 03 USERS ============ -->
+<div class="section">
+  <div class="kicker">03 · Users &amp; roles</div>
+  <h2>Who uses the platform and what they can do</h2>
+  <table>
+    <thead><tr><th style="width:18%">Role</th><th style="width:28%">Who</th><th>Main jobs on the platform</th></tr></thead>
+    <tbody>
+      <tr><td><b>Platform Admin</b></td><td>MGRS team</td><td>Create workspaces, set plans, connect providers, impersonate (audited), view margins and system health</td></tr>
+      <tr><td><b>Owner</b></td><td>Business owner</td><td>Set up Playbooks, clone voice, connect Meta/WhatsApp, see all data and analytics, manage users</td></tr>
+      <tr><td><b>Manager</b></td><td>Sales manager</td><td>Review qualified leads, assign and reassign, monitor rep follow-up, use the inbox</td></tr>
+      <tr><td><b>Rep</b></td><td>Sales rep / recruiter / front desk</td><td>See own leads with summary, call and chat, take over WhatsApp, update stage, book</td></tr>
+      <tr><td><b>Marketing</b></td><td>Marketing team / agency</td><td>Read-only analytics by campaign, source and ad</td></tr>
+      <tr><td><b>Contact</b> (end customer)</td><td>Lead, candidate, patient</td><td>Answers the AI call or WhatsApp; can opt out at any time</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Permission matrix</h3>
+  <table>
+    <thead><tr><th>Action</th><th>Platform Admin</th><th>Owner</th><th>Manager</th><th>Rep</th><th>Marketing</th></tr></thead>
+    <tbody>
+      <tr><td>Manage workspace, users, plan</td><td class="ok">✓</td><td class="ok">✓ (users)</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>Create / publish Playbooks</td><td class="ok">✓</td><td class="ok">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>Connect Meta, WhatsApp, voice clone</td><td class="ok">✓</td><td class="ok">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>View all leads</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>Own only</td><td>Aggregates only</td></tr>
+      <tr><td>Assign / reassign leads</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>–</td><td>–</td></tr>
+      <tr><td>Inbox reply / take over AI</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>Own only</td><td>–</td></tr>
+      <tr><td>Listen to recordings</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>Own only</td><td>–</td></tr>
+      <tr><td>Analytics</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>Own stats</td><td class="ok">✓</td></tr>
+      <tr><td>Export / delete contact data</td><td class="ok">✓</td><td class="ok">✓</td><td>–</td><td>–</td><td>–</td></tr>
+    </tbody>
+  </table>
+  <p class="small">A <b>Partner</b> level (agency managing several workspaces) exists in the data model from day one; its screens are NEXT.</p>
+</div>
+
+<!-- ============ 04 ARCHITECTURE ============ -->
+<div class="section">
+  <div class="kicker">04 · System architecture</div>
+  <h2>Seven parts, one Playbook driving all of them</h2>
+
+  <div class="arch">
+    <div class="pb"><b>PLAYBOOK</b> (versioned settings) · labels · fields · questions · scoring · stages · steps · knowledge · guardrails · calling policy · assignment</div>
+    <div class="arrow">▼ drives everything below ▼</div>
+    <div class="row">
+      <div class="box"><span class="n">1</span><b>Intake</b>Meta Lead Ads, form, CSV, webhook, email/CV → dedupe → Contact + Opportunity</div>
+      <div class="box"><span class="n">2</span><b>Engine</b>State machine per Opportunity; steps, timers, retries run by the worker</div>
+      <div class="box"><span class="n">3</span><b>Channels</b>Voice: OmniDimension. WhatsApp: Meta Cloud API direct. Email.</div>
+      <div class="box"><span class="n">4</span><b>AI Brain</b>Prompt builder, extract, score, summarize, answer, guardrails (Claude)</div>
+      <div class="box"><span class="n">5</span><b>CRM</b>Pipelines, timeline, inbox, takeover, assignment, booking, mobile</div>
+      <div class="box"><span class="n">6</span><b>Analytics</b>Funnel by campaign, cost per result, speed, usage</div>
+    </div>
+    <div class="base"><b>7 · Compliance &amp; Platform</b> — tenancy · roles · consent ledger · opt-out · calling hours · AI disclosure · usage &amp; plan limits · audit log · monitoring</div>
+    <div class="prov">
+      <div>OmniDimension<br><span class="small">VoiceProvider</span></div>
+      <div>Meta Cloud API<br><span class="small">MessagingProvider</span></div>
+      <div>Meta Graph API<br><span class="small">Lead Ads</span></div>
+      <div>Claude API<br><span class="small">LLMProvider</span></div>
+      <div>S3-compatible<br><span class="small">Storage</span></div>
+    </div>
+  </div>
+
+  <h3>Runtime services</h3>
+  <table>
+    <thead><tr><th style="width:18%">Service</th><th>Responsibility</th><th style="width:22%">Runs on</th></tr></thead>
+    <tbody>
+      <tr><td><b>web</b></td><td>Next.js app: all screens, REST API routes, webhook endpoints (verify → store → acknowledge, no heavy work)</td><td>Railway service</td></tr>
+      <tr><td><b>worker</b></td><td>Same codebase, separate entry point. Runs pg-boss jobs: step execution, timers, provider calls, AI jobs, backfills, aggregates</td><td>Railway service (scale replicas)</td></tr>
+      <tr><td><b>postgres</b></td><td>All data, job queue (pg-boss), vector search (pgvector), row-level security</td><td>Railway Postgres (daily backups + point-in-time recovery)</td></tr>
+      <tr><td><b>object storage</b></td><td>Recordings, documents, CVs, voice samples, knowledge files (private, signed URLs)</td><td>S3-compatible bucket</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tech stack (frozen for the MVP)</h3>
+  <table>
+    <thead><tr><th style="width:24%">Layer</th><th>Choice</th><th style="width:34%">Why</th></tr></thead>
+    <tbody>
+      <tr><td>Language</td><td>TypeScript (strict) everywhere</td><td>One language for web and worker</td></tr>
+      <tr><td>Web framework</td><td>Next.js (App Router, latest stable), Tailwind CSS, shadcn/ui</td><td>Matches the website; fast UI work</td></tr>
+      <tr><td>Database / ORM</td><td>PostgreSQL 16 + pgvector, Drizzle ORM + SQL migrations</td><td>Works cleanly with row-level security</td></tr>
+      <tr><td>Jobs &amp; timers</td><td>pg-boss (queue in Postgres)</td><td>Durable timers with no extra infrastructure</td></tr>
+      <tr><td>Auth</td><td>Email + password (argon2), httpOnly session cookies; Auth.js or Lucia-style sessions</td><td>Simple, secure</td></tr>
+      <tr><td>Validation</td><td>Zod schemas shared by API, Playbook validator and AI outputs</td><td>One source of truth for shapes</td></tr>
+      <tr><td>Voice</td><td>OmniDimension behind <code>VoiceProvider</code></td><td>Fast to market; swappable</td></tr>
+      <tr><td>WhatsApp &amp; Lead Ads</td><td>Meta Cloud API + Graph API, direct</td><td>Lower cost, full control</td></tr>
+      <tr><td>AI</td><td>Claude API behind <code>LLMProvider</code>; model per task set in config</td><td>Structured outputs, swappable</td></tr>
+      <tr><td>Email</td><td>Resend (or AWS SES)</td><td>Invites, resets, digests</td></tr>
+      <tr><td>Monitoring</td><td>Sentry + structured JSON logs + uptime checks</td><td>Know when calls silently fail</td></tr>
+      <tr><td>Hosting / CI</td><td>Railway (staging + production), Docker, GitHub Actions</td><td>Portable to AWS Mumbai later</td></tr>
+      <tr><td>Tests</td><td>Vitest (unit/integration), Playwright (end-to-end)</td><td>Run in CI on every pull request</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Code layout</h3>
+<pre>mgrs-platform/
+├─ src/
+│  ├─ app/                 <span class="c"># Next.js routes: screens + /api (REST + webhooks)</span>
+│  ├─ worker/              <span class="c"># worker entry point, job handlers</span>
+│  ├─ modules/
+│  │  ├─ platform/         <span class="c"># tenancy, users, roles, plans, usage, audit</span>
+│  │  ├─ intake/           <span class="c"># connectors, field mapping, dedupe, quality</span>
+│  │  ├─ engine/           <span class="c"># state machine, step types, conditions, policies</span>
+│  │  ├─ channels/         <span class="c"># voice (OmniDimension), whatsapp (Meta), email</span>
+│  │  ├─ ai/               <span class="c"># prompt builder, extract, score, summarize, answer, guardrails</span>
+│  │  ├─ crm/              <span class="c"># contacts, accounts, opportunities, inbox, assignment</span>
+│  │  ├─ booking/          <span class="c"># resources, availability, bookings, callbacks, tasks</span>
+│  │  ├─ analytics/        <span class="c"># aggregates, funnels, metrics</span>
+│  │  ├─ compliance/       <span class="c"># consent, opt-out, hours, retention, deletion</span>
+│  │  └─ playbook/         <span class="c"># schema, validator, versions, presets</span>
+│  ├─ providers/           <span class="c"># VoiceProvider, MessagingProvider, LLMProvider, Storage interfaces + adapters</span>
+│  └─ db/                  <span class="c"># Drizzle schema, migrations, RLS policies, seed</span>
+├─ presets/                <span class="c"># real-estate.json, clinic.json, hiring.json</span>
+├─ tests/                  <span class="c"># unit, integration, e2e</span>
+└─ docs/</pre>
+  <p class="small">Rule: a module talks to another module only through its exported service functions, never by reading the other module's tables directly.</p>
+</div>
+
+<!-- ============ 05 DATA MODEL ============ -->
+<div class="section">
+  <div class="kicker">05 · Data model</div>
+  <h2>The same tables for every industry</h2>
+  <p class="lead">Every table (except platform-level ones) has <code>workspace_id</code> and a row-level security policy. No column is specific to one industry: industry data goes into <code>custom_fields</code> (JSONB), described by <code>field_definition</code>.</p>
+
+  <table>
+    <thead><tr><th style="width:20%">Table</th><th>Key columns</th><th style="width:26%">Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="id">partner</td><td>id, name, branding</td><td>Agency level (screens NEXT)</td></tr>
+      <tr><td class="id">workspace</td><td>id, partner_id?, name, plan_id, timezone (default Asia/Kolkata), settings</td><td>One per client business</td></tr>
+      <tr><td class="id">user / membership</td><td>id, email, password_hash, name, phone · membership: user_id, workspace_id, role</td><td>A user can belong to several workspaces</td></tr>
+      <tr><td class="id">account</td><td>id, name, type (client / branch / company), custom_fields</td><td>Staffing clients, branches, B2B companies</td></tr>
+      <tr><td class="id">contact</td><td>id, name, phone_e164, email, preferred_language, custom_fields, status (active / invalid / opted_out), account_id?</td><td>Unique (workspace_id, phone_e164)</td></tr>
+      <tr><td class="id">pipeline</td><td>id, name, account_id?, playbook_id, goal_type, goal_target?, status (draft / active / paused / closed)</td><td>A project, position or campaign</td></tr>
+      <tr><td class="id">playbook / playbook_version</td><td>playbook: id, name · version: id, playbook_id, number, spec (JSONB), published_at, voice_agent_ref</td><td>Versions are immutable once published</td></tr>
+      <tr><td class="id">opportunity</td><td>id, contact_id, pipeline_id, playbook_version_id, stage, outcome, score, score_reason, owner_user_id, state, current_step, next_run_at, source_attribution (JSONB), custom_fields</td><td>One per contact per pipeline; the unit the engine moves</td></tr>
+      <tr><td class="id">field_definition</td><td>key, label, type, options, is_pii, scope (workspace / playbook)</td><td>Drives forms, filters, reports</td></tr>
+      <tr><td class="id">conversation</td><td>id, contact_id, channel (voice / whatsapp / email), ai_paused_until, assigned_user_id</td><td>One thread per contact per channel</td></tr>
+      <tr><td class="id">message</td><td>id, conversation_id, direction, body, media_ref, template_name, category, provider_msg_id, status, cost, purpose</td><td>Unique provider_msg_id</td></tr>
+      <tr><td class="id">call</td><td>id, opportunity_id, direction, provider_call_id, status, outcome, duration_s, recording_ref, transcript, extracted (JSONB), cost, purpose, from_number</td><td>Unique provider_call_id</td></tr>
+      <tr><td class="id">resource</td><td>id, name, type (person / room / vehicle / other), user_id?, capacity, weekly_availability, timezone</td><td>What can be booked</td></tr>
+      <tr><td class="id">booking</td><td>id, opportunity_id, resource_id, starts_at, ends_at, status, attendees (JSONB)</td><td>No overbooking (checked in a transaction)</td></tr>
+      <tr><td class="id">task</td><td>id, opportunity_id, assignee_id, type, due_at, status, note</td><td>Human to-dos</td></tr>
+      <tr><td class="id">document / knowledge_chunk</td><td>document: id, kind (knowledge / cv / kyc / brochure / voice_sample), storage_ref · chunk: document_id, text, embedding</td><td>pgvector for knowledge answers</td></tr>
+      <tr><td class="id">inbound_event</td><td>id, source, idempotency_key, payload, received_at, processed_at, error</td><td>Unique (source, idempotency_key)</td></tr>
+      <tr><td class="id">event</td><td>id, opportunity_id?, type, data, created_at</td><td>Append-only history; feeds engine and analytics</td></tr>
+      <tr><td class="id">step_run</td><td>opportunity_id, step_key, attempt, status, started_at, finished_at, error</td><td>Unique (opportunity_id, step_key, attempt): makes steps idempotent</td></tr>
+      <tr><td class="id">consent_record</td><td>contact_id, purpose, channel, source, proof, granted_at, withdrawn_at</td><td>DPDP ledger</td></tr>
+      <tr><td class="id">ai_decision</td><td>id, opportunity_id, task (extract / score / reply / …), model, input_ref, output, guardrail_result, tokens, latency_ms</td><td>Explainability</td></tr>
+      <tr><td class="id">approval_request</td><td>id, opportunity_id, action, payload, status, decided_by</td><td>For guarded actions</td></tr>
+      <tr><td class="id">template</td><td>name, language, category, body, variables, meta_status</td><td>WhatsApp templates</td></tr>
+      <tr><td class="id">usage_record</td><td>workspace_id, period, metric (lead / voice_min / wa_marketing / wa_utility / wa_service / ai_tokens), quantity, unit_cost</td><td>Billing and margin</td></tr>
+      <tr><td class="id">integration</td><td>type (meta_page / waba / omnidim), credentials (encrypted), status, config</td><td>Per workspace</td></tr>
+      <tr><td class="id">audit_log</td><td>actor, action, target, before, after, ip, at</td><td>Sensitive actions</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ 06 PLAYBOOK ============ -->
+<div class="section">
+  <div class="kicker">06 · Playbook specification</div>
+  <h2>The only thing that changes between industries</h2>
+  <p class="lead">A Playbook is a JSON document validated by a Zod schema. It is edited through forms (no JSON editing by clients). Publishing creates an immutable version; running opportunities stay on their version.</p>
+
+  <table>
+    <thead><tr><th style="width:20%">Section</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>labels</code></td><td>Display names for contact, opportunity, pipeline, outcomes (e.g. Buyer / Enquiry / Project)</td></tr>
+      <tr><td><code>fields</code></td><td>key, label, type (text, number, money, select, multi_select, date, phone, email, boolean, file), options, <code>ask</code> (agent should ask), required_for_outcome</td></tr>
+      <tr><td><code>agent</code></td><td>persona name, company name, voice_id, languages, opening line (AI disclosure prefix is added by the platform and cannot be removed), tone, max call length</td></tr>
+      <tr><td><code>knowledge</code></td><td>Document IDs the agent can answer from; fallback behaviour when unknown ("I'll check and WhatsApp you" + task)</td></tr>
+      <tr><td><code>scoring</code></td><td>Outcome rules as conditions over fields (Positive / Warm / Negative, names configurable), score weights, disqualifiers</td></tr>
+      <tr><td><code>stages</code></td><td>Ordered stage list with type (open / won / lost)</td></tr>
+      <tr><td><code>steps</code></td><td>List of <code>{ on: trigger, if?: condition, do: action(s), params }</code></td></tr>
+      <tr><td><code>policy</code></td><td>calling hours, days, purpose (promotional / service / transactional), max attempts, retry gaps, cooldown, languages, cost limit per opportunity</td></tr>
+      <tr><td><code>assignment</code></td><td>round_robin / by_field / fixed user; who gets notified</td></tr>
+      <tr><td><code>guardrails</code></td><td>never-say topics/claims, actions needing approval</td></tr>
+      <tr><td><code>goal</code></td><td>type: target (close at N wins) / continuous / recurring (date-field driven)</td></tr>
+      <tr><td><code>kpis</code></td><td>Extra metrics to show (e.g. site_visit_rate, time_to_fill)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Triggers and step types (MVP)</h3>
+  <div class="grid2">
+    <div class="card"><div class="label">Triggers (on)</div>
+      <code>created</code> · <code>call.connected</code> · <code>call.no_answer</code> · <code>call.failed</code> · <code>message.received</code> · <code>message.no_reply</code> · <code>outcome.positive|warm|negative</code> · <code>callback.requested</code> · <code>booking.confirmed|cancelled|no_show</code> · <code>stage.changed</code> · <code>date(field ± offset)</code> · <code>goal.reached</code></div>
+    <div class="card"><div class="label">Actions (do)</div>
+      <code>call</code> · <code>whatsapp_template</code> · <code>whatsapp_ai</code> · <code>wait</code> · <code>retry_call</code> · <code>assign</code> · <code>notify</code> · <code>move_stage</code> · <code>set_field</code> · <code>book</code> · <code>schedule_callback</code> · <code>send_file</code> · <code>create_task</code> · <code>request_approval</code> · <code>webhook</code> · <code>stop</code> · <code>close_pipeline</code></div>
+  </div>
+
+  <div class="avoid"><h3>Example: real estate preset (abridged)</h3>
+<pre>{
+  <span class="k">"labels"</span>: { <span class="k">"contact"</span>: <span class="s">"Buyer"</span>, <span class="k">"pipeline"</span>: <span class="s">"Project"</span> },
+  <span class="k">"fields"</span>: [
+    { <span class="k">"key"</span>: <span class="s">"bhk"</span>, <span class="k">"type"</span>: <span class="s">"select"</span>, <span class="k">"options"</span>: [<span class="s">"2"</span>,<span class="s">"3"</span>,<span class="s">"4"</span>], <span class="k">"ask"</span>: true },
+    { <span class="k">"key"</span>: <span class="s">"budget"</span>, <span class="k">"type"</span>: <span class="s">"money"</span>, <span class="k">"ask"</span>: true },
+    { <span class="k">"key"</span>: <span class="s">"timeline_months"</span>, <span class="k">"type"</span>: <span class="s">"number"</span>, <span class="k">"ask"</span>: true }
+  ],
+  <span class="k">"scoring"</span>: {
+    <span class="k">"positive"</span>: <span class="s">"interested && budget >= 8000000 && timeline_months <= 3"</span>,
+    <span class="k">"warm"</span>:     <span class="s">"interested && !positive"</span>,
+    <span class="k">"negative"</span>: <span class="s">"!interested || wrong_number"</span>
+  },
+  <span class="k">"policy"</span>: { <span class="k">"hours"</span>: <span class="s">"09:00-21:00"</span>, <span class="k">"purpose"</span>: <span class="s">"promotional"</span>, <span class="k">"max_attempts"</span>: 3, <span class="k">"cooldown_hours"</span>: 4 },
+  <span class="k">"steps"</span>: [
+    { <span class="k">"on"</span>: <span class="s">"created"</span>,           <span class="k">"do"</span>: <span class="s">"call"</span> },
+    { <span class="k">"on"</span>: <span class="s">"call.no_answer"</span>,    <span class="k">"do"</span>: [<span class="s">"whatsapp_template:missed_call"</span>, <span class="s">"whatsapp_ai"</span>], <span class="k">"then"</span>: <span class="s">"retry_call:3h"</span> },
+    { <span class="k">"on"</span>: <span class="s">"callback.requested"</span>,<span class="k">"do"</span>: <span class="s">"schedule_callback"</span> },
+    { <span class="k">"on"</span>: <span class="s">"outcome.positive"</span>,  <span class="k">"do"</span>: [<span class="s">"assign"</span>, <span class="s">"notify:rep"</span>, <span class="s">"book:site_visit"</span>, <span class="s">"send_file:brochure"</span>] },
+    { <span class="k">"on"</span>: <span class="s">"outcome.negative"</span>,  <span class="k">"do"</span>: [<span class="s">"move_stage:Lost"</span>, <span class="s">"stop"</span>] }
+  ],
+  <span class="k">"goal"</span>: { <span class="k">"type"</span>: <span class="s">"continuous"</span> }
+}</pre></div>
+
+  <h3>Playbook validation rules (checked on save and publish)</h3>
+  <ul>
+    <li>Every field referenced in scoring, steps or conditions exists in <code>fields</code> or is a built-in (<code>interested</code>, <code>wrong_number</code>, <code>attempts</code>, <code>score</code>, <code>outcome</code>).</li>
+    <li>Every <code>whatsapp_template</code> references an approved template in the workspace.</li>
+    <li>Calling hours sit inside the platform cap; purpose is set.</li>
+    <li>Every stage referenced exists; at least one won and one lost stage.</li>
+    <li>No step can loop forever (each retry has a max; the validator detects cycles without a <code>wait</code> and a limit).</li>
+    <li>Publishing fails if the voice agent sync fails (nothing half-published).</li>
+  </ul>
+</div>
+
+<!-- ============ 07 FUNCTIONAL REQUIREMENTS ============ -->
+<div class="section">
+  <div class="kicker">07 · Functional requirements</div>
+  <h2>What each module must do</h2>
+  <p class="lead">12 modules. Each requirement has an ID, priority and a done-when test.</p>
+
+  <div class="modhead"><span class="modbadge">PLT</span><h3>Platform &amp; tenancy</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">PLT-01</td><td>Email + password sign-up, login, logout, password reset; httpOnly session cookies; login rate limit</td><td><span class="pri must">MUST</span></td><td>Reset email works; 10 wrong passwords lock for 15 min</td></tr>
+      <tr><td class="id">PLT-02</td><td>Workspaces, each belonging optionally to a partner; user can switch between workspaces they belong to</td><td><span class="pri must">MUST</span></td><td>One user in 2 workspaces sees only the selected one's data</td></tr>
+      <tr><td class="id">PLT-03</td><td>Roles and permissions as in section 03, enforced on the server for every API route</td><td><span class="pri must">MUST</span></td><td>Automated test per role per route</td></tr>
+      <tr><td class="id">PLT-04</td><td>Row-level security on all tenant tables; the app sets the workspace for each transaction</td><td><span class="pri must">MUST</span></td><td>Cross-tenant query test returns 0 rows for every table</td></tr>
+      <tr><td class="id">PLT-05</td><td>Invite users by email with a role; remove users</td><td><span class="pri must">MUST</span></td><td>Invite link expires in 7 days</td></tr>
+      <tr><td class="id">PLT-06</td><td>Platform admin console: workspaces, plans, integrations, health, impersonation (logged)</td><td><span class="pri must">MUST</span></td><td>Impersonation creates an audit entry</td></tr>
+      <tr><td class="id">PLT-07</td><td>Audit log for logins, role changes, exports, deletions, Playbook publishes, impersonation</td><td><span class="pri must">MUST</span></td><td>Owner can view and filter the log</td></tr>
+      <tr><td class="id">PLT-08</td><td>Two-factor login for Platform Admins and Owners</td><td><span class="pri should">SHOULD</span></td><td>TOTP app works</td></tr>
+      <tr><td class="id">PLT-09</td><td>Partner (agency) screens and white-label branding</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">INT</span><h3>Intake</h3></div>
+  <p class="modintro">Every source turns into the same thing: raw event → field mapping → Contact + Opportunity.</p>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">INT-01</td><td>Meta Lead Ads: Owner connects Facebook Page(s) through Facebook Login; platform subscribes the page to lead webhooks; Owner maps each lead form to a pipeline and form questions to fields</td><td><span class="pri must">MUST</span></td><td>A test lead from Meta's lead testing tool appears in the right pipeline</td></tr>
+      <tr><td class="id">INT-02</td><td>On a lead webhook: store raw event, fetch full lead from the Graph API, create contact/opportunity, start the Playbook</td><td><span class="pri must">MUST</span></td><td>Webhook acknowledged in &lt; 2 s; processing done in the worker</td></tr>
+      <tr><td class="id">INT-03</td><td>Backfill: every 15 minutes, pull the last 24 h of leads for each mapped form and add any missed ones</td><td><span class="pri must">MUST</span></td><td>With webhooks disabled, leads still arrive within 15 min</td></tr>
+      <tr><td class="id">INT-04</td><td>Website form: hosted endpoint per pipeline with secret key + copy-paste HTML/JS snippet; consent checkbox text captured</td><td><span class="pri must">MUST</span></td><td>Snippet works on a plain HTML page</td></tr>
+      <tr><td class="id">INT-05</td><td>CSV/Excel upload with column-mapping screen, preview, per-row errors, and a choice to run the Playbook or just import</td><td><span class="pri must">MUST</span></td><td>500 rows import with an error report</td></tr>
+      <tr><td class="id">INT-06</td><td>Generic inbound webhook (JSON) per pipeline with HMAC secret and field mapping</td><td><span class="pri must">MUST</span></td><td>Works from a Zapier/Shopify-style POST</td></tr>
+      <tr><td class="id">INT-07</td><td>Email/document intake: unique forwarding address per pipeline; attachments (PDF/DOCX CVs, documents) read by AI into fields</td><td><span class="pri should">SHOULD</span></td><td>A forwarded CV creates a candidate with experience and skills filled</td></tr>
+      <tr><td class="id">INT-08</td><td>Idempotency: every inbound event has a key (source + external ID); repeats are ignored</td><td><span class="pri must">MUST</span></td><td>Same webhook sent 3 times → 1 contact, 1 call</td></tr>
+      <tr><td class="id">INT-09</td><td>Duplicate handling: normalise phone to E.164 (default +91); match on phone, then email; reuse the contact; one open opportunity per contact per pipeline</td><td><span class="pri must">MUST</span></td><td>Same person from 2 forms → 1 contact, 2 opportunities, 1 call within cooldown</td></tr>
+      <tr><td class="id">INT-10</td><td>Data quality: invalid numbers marked and never called; obvious junk (e.g. "test", repeated digits) flagged</td><td><span class="pri must">MUST</span></td><td>Invalid numbers show a reason on the lead</td></tr>
+      <tr><td class="id">INT-11</td><td>Source attribution stored: source, campaign, ad set, ad, form IDs and names, UTM tags</td><td><span class="pri must">MUST</span></td><td>Dashboard can group by each</td></tr>
+      <tr><td class="id">INT-12</td><td>Consent captured at intake (source, time, consent text or proof) into the consent ledger</td><td><span class="pri must">MUST</span></td><td>Every contact has a consent record</td></tr>
+      <tr><td class="id">INT-13</td><td>Naukri / job-portal partner connector (requires the client's own subscription)</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">ENG</span><h3>Engine</h3></div>
+  <p class="modintro">Each opportunity is a small state machine stored in Postgres. The worker moves it step by step.</p>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">ENG-01</td><td>Opportunity state: playbook version, current step, status (active / waiting / paused / completed / stopped), next run time</td><td><span class="pri must">MUST</span></td><td>State visible on the lead's debug panel (admin)</td></tr>
+      <tr><td class="id">ENG-02</td><td>Steps run as pg-boss jobs; each step is idempotent via <code>step_run</code> unique keys; worker restarts lose nothing</td><td><span class="pri must">MUST</span></td><td>Killing the worker mid-run causes no duplicate calls or messages</td></tr>
+      <tr><td class="id">ENG-03</td><td>All triggers and actions listed in section 06</td><td><span class="pri must">MUST</span></td><td>Unit test per trigger and action</td></tr>
+      <tr><td class="id">ENG-04</td><td>Condition language: comparisons, and/or/not over fields, score, outcome, attempts, stage, time; parsed and validated on publish</td><td><span class="pri must">MUST</span></td><td>Invalid conditions are rejected with a clear message</td></tr>
+      <tr><td class="id">ENG-05</td><td>Calling-hours policy: a call outside allowed hours/days is moved to the next allowed time in the contact's timezone; WhatsApp follows its own policy</td><td><span class="pri must">MUST</span></td><td>Lead at 23:10 → WhatsApp now, call at 09:00</td></tr>
+      <tr><td class="id">ENG-06</td><td>Retries: per-step max attempts and gaps from the Playbook; provider errors retried 3 times with backoff, then the failure trigger fires</td><td><span class="pri must">MUST</span></td><td>Simulated provider outage → retries then WhatsApp fallback</td></tr>
+      <tr><td class="id">ENG-07</td><td>Stop conditions: opt-out, stop action, goal closed, manual stop; human takeover pauses automation for that contact</td><td><span class="pri must">MUST</span></td><td>STOP reply halts all pending steps within 5 s</td></tr>
+      <tr><td class="id">ENG-08</td><td>Cooldown: no more than one outbound call per contact within the cooldown window across all pipelines</td><td><span class="pri must">MUST</span></td><td>Test with 2 pipelines</td></tr>
+      <tr><td class="id">ENG-09</td><td>Per-workspace concurrency limit (from plan) and fair queuing, so one large import does not delay others</td><td><span class="pri must">MUST</span></td><td>10k import in workspace A; workspace B's new lead still called in &lt; 60 s</td></tr>
+      <tr><td class="id">ENG-10</td><td>Pause / resume a pipeline; bulk-move opportunities to a newer Playbook version</td><td><span class="pri must">MUST</span></td><td>Paused pipeline sends nothing</td></tr>
+      <tr><td class="id">ENG-11</td><td>Cost limit per opportunity (e.g. max call minutes); exceed → stop calling, WhatsApp only</td><td><span class="pri should">SHOULD</span></td><td>—</td></tr>
+      <tr><td class="id">ENG-12</td><td>Date-based triggers for recurring goals (e.g. renewal_date − 30 days)</td><td><span class="pri should">SHOULD</span></td><td>Daily job schedules due opportunities</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">VOI</span><h3>Voice (OmniDimension)</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">VOI-01</td><td><code>VoiceProvider</code> interface: <code>syncAgent(version)</code>, <code>startCall(opportunity, context)</code>, <code>parseWebhook(payload)</code>, <code>fetchRecording(ref)</code>; OmniDimension adapter implements it</td><td><span class="pri must">MUST</span></td><td>A fake adapter passes the same tests</td></tr>
+      <tr><td class="id">VOI-02</td><td>On Playbook publish, generate the agent prompt (AI Brain) and create/update the OmniDimension agent; store its reference on the version</td><td><span class="pri must">MUST</span></td><td>Publishing a change updates what the agent says</td></tr>
+      <tr><td class="id">VOI-03</td><td>Outbound call starts within 60 s of lead creation (95th percentile) when policy allows</td><td><span class="pri must">MUST</span></td><td>Measured on 100 test leads</td></tr>
+      <tr><td class="id">VOI-04</td><td>Each call carries context: name, source, campaign, known fields, preferred language</td><td><span class="pri must">MUST</span></td><td>Agent greets by name and mentions the project</td></tr>
+      <tr><td class="id">VOI-05</td><td>Post-call webhook: save status, duration, transcript; copy recording to our storage; run AI extraction → fields, outcome, score, summary; fire triggers</td><td><span class="pri must">MUST</span></td><td>Lead updated within 30 s after hang-up</td></tr>
+      <tr><td class="id">VOI-06</td><td>Call outcomes: connected, no_answer, busy, voicemail, failed, wrong_number, callback_requested, opted_out</td><td><span class="pri must">MUST</span></td><td>Each outcome maps to a trigger</td></tr>
+      <tr><td class="id">VOI-07</td><td>Voice clone setup: upload 2–10 min of samples, signed consent (name, time, IP, exact consent text), preview, approve; clone used only after approval</td><td><span class="pri must">MUST</span></td><td>Unapproved clone cannot be selected</td></tr>
+      <tr><td class="id">VOI-08</td><td>AI disclosure: platform-enforced opening sentence stating it is an automated/AI assistant calling on behalf of the business</td><td><span class="pri must">MUST</span></td><td>Cannot be removed in Playbook editor</td></tr>
+      <tr><td class="id">VOI-09</td><td>Number by purpose: promotional vs service caller ID chosen from the Playbook policy</td><td><span class="pri must">MUST</span></td><td>Call record shows the number used and purpose</td></tr>
+      <tr><td class="id">VOI-10</td><td>Inbound calls: caller lookup returns contact context to the agent; unknown callers become new contacts (source = inbound call)</td><td><span class="pri must">MUST</span></td><td>Lead who calls back is greeted with context <span class="warn">(confirm OmniDimension support)</span></td></tr>
+      <tr><td class="id">VOI-11</td><td>"Call me" test call to the Owner's phone from the Playbook editor</td><td><span class="pri must">MUST</span></td><td>Owner hears the draft agent before publishing</td></tr>
+      <tr><td class="id">VOI-12</td><td>Warm transfer to a human number when the contact asks for a person</td><td><span class="pri should">SHOULD</span></td><td>—</td></tr>
+      <tr><td class="id">VOI-13</td><td>Webhook authenticity check (shared secret or signature) on every OmniDimension webhook</td><td><span class="pri must">MUST</span></td><td>Unsigned requests are rejected</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">WAP</span><h3>WhatsApp (Meta Cloud API, direct)</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">WAP-01</td><td>Connect a client's WhatsApp Business account through Meta Embedded Signup (Tech Provider); until approved, admin can enter credentials manually</td><td><span class="pri must">MUST</span></td><td>Client's own number sends and receives</td></tr>
+      <tr><td class="id">WAP-02</td><td>Webhooks for messages and statuses; verify the <code>X-Hub-Signature-256</code> signature; ignore repeats by message ID</td><td><span class="pri must">MUST</span></td><td>Bad signature rejected; repeated webhook does nothing</td></tr>
+      <tr><td class="id">WAP-03</td><td>Template manager: create, submit, sync status, category, language, variables mapped to fields</td><td><span class="pri must">MUST</span></td><td>Approved templates selectable in Playbook</td></tr>
+      <tr><td class="id">WAP-04</td><td>24-hour window rule enforced: free-form messages only within 24 h of the contact's last message; otherwise template only</td><td><span class="pri must">MUST</span></td><td>Free-form send outside window is blocked</td></tr>
+      <tr><td class="id">WAP-05</td><td>AI chat agent using the same Playbook as voice: asks questions, extracts fields, answers from knowledge, sends files, offers slots, schedules callbacks</td><td><span class="pri must">MUST</span></td><td>A no-answer lead is qualified fully in chat</td></tr>
+      <tr><td class="id">WAP-06</td><td>Human takeover: a human reply pauses the AI for that conversation until handback or 24 h</td><td><span class="pri must">MUST</span></td><td>AI never replies over a human</td></tr>
+      <tr><td class="id">WAP-07</td><td>Opt-out keywords (STOP, UNSUBSCRIBE + configurable Hindi/Telugu words) → consent withdrawn, confirmation sent, all steps stopped</td><td><span class="pri must">MUST</span></td><td>Covered by ENG-07 test</td></tr>
+      <tr><td class="id">WAP-08</td><td>Send and receive media (PDF, image, audio); store received media</td><td><span class="pri must">MUST</span></td><td>Brochure PDF delivered</td></tr>
+      <tr><td class="id">WAP-09</td><td>Delivery status (sent / delivered / read / failed) and cost category recorded per message into usage</td><td><span class="pri must">MUST</span></td><td>Usage screen matches message count</td></tr>
+      <tr><td class="id">WAP-10</td><td>Number quality rating and messaging-limit alerts to Owner and admin</td><td><span class="pri should">SHOULD</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">AIB</span><h3>AI Brain</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">AIB-01</td><td>Prompt builder: one function turns a Playbook version into the agent instructions for voice and chat (persona, goal, questions, knowledge, guardrails, disclosure, language)</td><td><span class="pri must">MUST</span></td><td>Same Playbook → consistent voice and chat behaviour</td></tr>
+      <tr><td class="id">AIB-02</td><td>Extraction: transcript or chat → JSON matching Playbook fields, validated by schema; low-confidence values marked</td><td><span class="pri must">MUST</span></td><td>≥ 90% field accuracy on a 50-transcript test set</td></tr>
+      <tr><td class="id">AIB-03</td><td>Scoring: Playbook rules decide the outcome; AI supplies <code>interested</code>, intent and a one-line reason; score 0–100</td><td><span class="pri must">MUST</span></td><td>Same input → same outcome (rules are deterministic)</td></tr>
+      <tr><td class="id">AIB-04</td><td>Summary for the rep: 3–5 bullets + suggested next action</td><td><span class="pri must">MUST</span></td><td>Shown on lead and in the rep notification</td></tr>
+      <tr><td class="id">AIB-05</td><td>Knowledge answers from uploaded documents (vector search); if not found, say so politely and create a task</td><td><span class="pri must">MUST</span></td><td>No made-up prices or facts in a 30-question test</td></tr>
+      <tr><td class="id">AIB-06</td><td>Guardrails: chat replies checked against never-say rules before sending; guarded actions create an approval request</td><td><span class="pri must">MUST</span></td><td>Discount promise is blocked and logged</td></tr>
+      <tr><td class="id">AIB-07</td><td>Decision log for every AI call: task, model, output, guardrail result, tokens, latency</td><td><span class="pri must">MUST</span></td><td>Manager sees "why" on a lead</td></tr>
+      <tr><td class="id">AIB-08</td><td><code>LLMProvider</code> interface; model per task in config; timeouts and one fallback model</td><td><span class="pri must">MUST</span></td><td>Model can be changed without code change</td></tr>
+      <tr><td class="id">AIB-09</td><td>Only the needed personal data is sent to the AI; personal data masked in logs</td><td><span class="pri must">MUST</span></td><td>Log review shows no raw phone numbers</td></tr>
+      <tr><td class="id">AIB-10</td><td>Matching: score a contact (e.g. CV) against criteria (e.g. job description) with reasons</td><td><span class="pri should">SHOULD</span></td><td>Hiring preset ranks 20 CVs</td></tr>
+      <tr><td class="id">AIB-11</td><td>AI Setup Wizard: describe the business in plain words → draft Playbook for review</td><td><span class="pri should">SHOULD</span></td><td>Draft passes validation</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">CRM</span><h3>CRM &amp; inbox</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">CRM-01</td><td>Pipelines list and board (columns = stages) with filters: stage, outcome, score, source, campaign, owner, date</td><td><span class="pri must">MUST</span></td><td>Board loads 5,000 opportunities in &lt; 2 s (paginated)</td></tr>
+      <tr><td class="id">CRM-02</td><td>Lead detail: fields, outcome + reason, summary, timeline (calls with player and transcript, messages, notes, stage changes, AI decisions, bookings)</td><td><span class="pri must">MUST</span></td><td>Everything about a lead on one screen</td></tr>
+      <tr><td class="id">CRM-03</td><td>Manual actions: call now, send template, note, change stage, assign, stop/resume automation, won/lost</td><td><span class="pri must">MUST</span></td><td>Each action appears in the timeline</td></tr>
+      <tr><td class="id">CRM-04</td><td>Unified inbox: WhatsApp threads with filters (unread, needs human, mine, AI active); take over / hand back</td><td><span class="pri must">MUST</span></td><td>New message shows in &lt; 3 s</td></tr>
+      <tr><td class="id">CRM-05</td><td>Assignment: round-robin, by field value, fixed; reassign; working-hours aware</td><td><span class="pri must">MUST</span></td><td>3 reps receive leads evenly</td></tr>
+      <tr><td class="id">CRM-06</td><td>Search by name, phone, email</td><td><span class="pri must">MUST</span></td><td>Results in &lt; 1 s</td></tr>
+      <tr><td class="id">CRM-07</td><td>Accounts (client companies / branches) linked to pipelines and contacts</td><td><span class="pri must">MUST</span></td><td>Staffing: positions grouped by client</td></tr>
+      <tr><td class="id">CRM-08</td><td>All labels come from the Playbook (Buyer / Candidate / Patient)</td><td><span class="pri must">MUST</span></td><td>Switching preset changes labels</td></tr>
+      <tr><td class="id">CRM-09</td><td>Mobile rep view (from 360 px wide): My leads, lead detail, inbox, tap-to-call, tap-to-WhatsApp</td><td><span class="pri must">MUST</span></td><td>Usable on a mid-range Android phone</td></tr>
+      <tr><td class="id">CRM-10</td><td>CSV export (Owner only, audited)</td><td><span class="pri must">MUST</span></td><td>Export logged</td></tr>
+      <tr><td class="id">CRM-11</td><td>Talent pool / re-use: add existing contacts to a new pipeline</td><td><span class="pri should">SHOULD</span></td><td>—</td></tr>
+      <tr><td class="id">CRM-12</td><td>Zoho / HubSpot / Salesforce two-way sync</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">BKG</span><h3>Booking, callbacks &amp; tasks</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BKG-01</td><td>Resources (person, room, vehicle, other) with weekly availability, slot length, capacity per slot, holidays</td><td><span class="pri must">MUST</span></td><td>Site-visit team with capacity 2 per slot</td></tr>
+      <tr><td class="id">BKG-02</td><td>Booking with several attendees (contact + users + resource); slot locked in a database transaction</td><td><span class="pri must">MUST</span></td><td>20 parallel booking attempts never overbook</td></tr>
+      <tr><td class="id">BKG-03</td><td>AI offers 2–3 free slots on the call or in chat and confirms one</td><td><span class="pri must">MUST</span></td><td>Booking created from a call</td></tr>
+      <tr><td class="id">BKG-04</td><td>Reminders at 24 h and 1 h (WhatsApp template); reply to reschedule or cancel</td><td><span class="pri must">MUST</span></td><td>Reschedule by reply works</td></tr>
+      <tr><td class="id">BKG-05</td><td>No-show marking fires <code>booking.no_show</code></td><td><span class="pri must">MUST</span></td><td>Playbook rebook step runs</td></tr>
+      <tr><td class="id">BKG-06</td><td><code>schedule_callback</code>: time understood by AI ("tomorrow 6 pm") → scheduled call inside allowed hours</td><td><span class="pri must">MUST</span></td><td>Callback happens at the right time</td></tr>
+      <tr><td class="id">BKG-07</td><td>Human tasks with due date and reminders</td><td><span class="pri must">MUST</span></td><td>Rep sees "My tasks"</td></tr>
+      <tr><td class="id">BKG-08</td><td>Google / Outlook calendar sync</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">NTF</span><h3>Notifications</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">NTF-01</td><td>Rep notified on assignment via WhatsApp (utility template to the rep's number), email and in-app: name, outcome, score, summary, link</td><td><span class="pri must">MUST</span></td><td>Rep gets it within 30 s of qualification</td></tr>
+      <tr><td class="id">NTF-02</td><td>Owner daily digest email (yesterday's funnel, hot leads not yet contacted by reps)</td><td><span class="pri must">MUST</span></td><td>Sent at 08:00 workspace time</td></tr>
+      <tr><td class="id">NTF-03</td><td>Platform alerts: provider error rate, queue delay, webhook failures, usage limits</td><td><span class="pri must">MUST</span></td><td>Alert fires in staging test</td></tr>
+      <tr><td class="id">NTF-04</td><td>Weekly report email (Growth plan and above)</td><td><span class="pri should">SHOULD</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">ANL</span><h3>Analytics</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">ANL-01</td><td>Funnel per pipeline, built automatically from its stages plus standard steps: leads → called → connected → Positive / Warm / Negative → booked → won</td><td><span class="pri must">MUST</span></td><td>Numbers match a direct database count</td></tr>
+      <tr><td class="id">ANL-02</td><td>Breakdowns by source, campaign, ad set, ad, rep, date range</td><td><span class="pri must">MUST</span></td><td>"Which campaign made money" answered in 2 clicks</td></tr>
+      <tr><td class="id">ANL-03</td><td>Cost per qualified lead: ad spend entered manually per campaign (MUST); pulled from Meta Insights API (SHOULD)</td><td><span class="pri must">MUST</span></td><td>Shown per campaign</td></tr>
+      <tr><td class="id">ANL-04</td><td>Speed: time to first contact (median, 95th percentile), contact rate, average attempts</td><td><span class="pri must">MUST</span></td><td>Shown on the dashboard</td></tr>
+      <tr><td class="id">ANL-05</td><td>Usage vs plan: leads, voice minutes, WhatsApp messages by category</td><td><span class="pri must">MUST</span></td><td>Matches usage records</td></tr>
+      <tr><td class="id">ANL-06</td><td>Dashboard loads in &lt; 3 s for a workspace with 100k opportunities (daily aggregate tables + live "today")</td><td><span class="pri must">MUST</span></td><td>Load test passes</td></tr>
+      <tr><td class="id">ANL-07</td><td>Send qualified / booked / won events back to Meta Conversions API</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">CMP</span><h3>Compliance</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">CMP-01</td><td>Consent ledger per contact, purpose and channel (granted, withdrawn, proof)</td><td><span class="pri must">MUST</span></td><td>Visible on the lead</td></tr>
+      <tr><td class="id">CMP-02</td><td>Opt-out on any channel stops all channels; workspace suppression list blocks re-import</td><td><span class="pri must">MUST</span></td><td>Re-uploaded opted-out number is not contacted</td></tr>
+      <tr><td class="id">CMP-03</td><td>Platform cap on calling hours (default 09:00–21:00 IST, confirmed with legal); Playbooks can only narrow it</td><td><span class="pri must">MUST</span></td><td>Editor rejects wider hours</td></tr>
+      <tr><td class="id">CMP-04</td><td>Purpose tag (promotional / service / transactional) on every call and message</td><td><span class="pri must">MUST</span></td><td>Present on all records</td></tr>
+      <tr><td class="id">CMP-05</td><td>Do-not-disturb check before promotional calls (via telephony provider where available)</td><td><span class="pri must">MUST</span></td><td>DND numbers skipped with reason <span class="warn">(confirm with OmniDimension)</span></td></tr>
+      <tr><td class="id">CMP-06</td><td>Deletion request: delete or anonymise a contact, their messages and recordings within 7 days; logged</td><td><span class="pri must">MUST</span></td><td>Deleted data not retrievable via app or API</td></tr>
+      <tr><td class="id">CMP-07</td><td>Retention: recordings and transcripts kept for a workspace-set period (default 180 days), then deleted by a job</td><td><span class="pri must">MUST</span></td><td>Job runs daily</td></tr>
+      <tr><td class="id">CMP-08</td><td>Privacy notice link in the first WhatsApp template and on website forms</td><td><span class="pri must">MUST</span></td><td>Template validator checks for it</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">USG</span><h3>Usage &amp; plans</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">USG-01</td><td>Plans stored as config (matching mgrsglobal.com): Starter 1,000 leads / 1,500 voice min / 3,000 WhatsApp; Growth 3,000 / 3,500 / 9,000; Full-Funnel; Enterprise custom</td><td><span class="pri must">MUST</span></td><td>Admin can edit limits without a deploy</td></tr>
+      <tr><td class="id">USG-02</td><td>Metering per workspace per month: leads, voice minutes, WhatsApp by category, AI tokens</td><td><span class="pri must">MUST</span></td><td>Totals match provider bills within 2%</td></tr>
+      <tr><td class="id">USG-03</td><td>Alerts at 80% and 100%; at 100% calls pause (WhatsApp continues) unless overage is enabled</td><td><span class="pri must">MUST</span></td><td>Test with a low limit</td></tr>
+      <tr><td class="id">USG-04</td><td>Admin margin report: provider cost vs plan revenue per workspace</td><td><span class="pri must">MUST</span></td><td>Shows per-client margin</td></tr>
+      <tr><td class="id">USG-05</td><td>Razorpay subscriptions and invoices</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="modhead"><span class="modbadge">PBK</span><h3>Playbook setup</h3></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th>Requirement</th><th style="width:9%">Priority</th><th style="width:32%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="id">PBK-01</td><td>Create a pipeline from a preset (Real estate, Clinic, Hiring) or blank</td><td><span class="pri must">MUST</span></td><td>3 presets load and validate</td></tr>
+      <tr><td class="id">PBK-02</td><td>Form-based editor for every Playbook section; steps as an ordered list with trigger, condition and action pickers</td><td><span class="pri must">MUST</span></td><td>Owner edits without seeing JSON</td></tr>
+      <tr><td class="id">PBK-03</td><td>Save draft → validate → publish new version (syncs voice agent); version history with who and when</td><td><span class="pri must">MUST</span></td><td>Rollback to a previous version works</td></tr>
+      <tr><td class="id">PBK-04</td><td>Test before publish: "call me" and "WhatsApp me" with the draft</td><td><span class="pri must">MUST</span></td><td>Owner can try the agent on their own phone</td></tr>
+      <tr><td class="id">PBK-05</td><td>Knowledge upload (PDF, DOCX, text, URL) with processing status</td><td><span class="pri must">MUST</span></td><td>Agent answers from an uploaded brochure</td></tr>
+      <tr><td class="id">PBK-06</td><td>Playbook simulator (simulated callers + automatic scoring)</td><td><span class="pri next">NEXT</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ 08 FLOWS ============ -->
+<div class="section">
+  <div class="kicker">08 · Key end-to-end flows</div>
+  <h2>How the parts work together</h2>
+
+  <div class="card avoid" style="margin-bottom:10px">
+    <h4 style="margin-top:0">Flow A · New lead, answered call, Positive</h4>
+    <ul>
+      <li>Meta sends the lead webhook → <code>/api/webhooks/meta/leadgen</code> verifies, stores <code>inbound_event</code>, returns 200.</li>
+      <li>Worker fetches the lead, normalises the phone, dedupes, creates contact + opportunity, records consent, fires <code>created</code>.</li>
+      <li>Engine checks hours, cooldown, plan limit → <code>call</code> step → <code>VoiceProvider.startCall</code> with context.</li>
+      <li>OmniDimension post-call webhook → store call, copy recording → AI extracts fields → rules give <b>Positive</b> + reason + summary.</li>
+      <li><code>outcome.positive</code> → assign (round-robin) → notify rep on WhatsApp → AI offers site-visit slots → booking → brochure sent.</li>
+      <li>Dashboard and timeline update. Reminders scheduled for 24 h and 1 h before the visit.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4 style="margin-top:0">Flow B · No answer</h4>
+      <ul><li><code>call.no_answer</code> → missed-call WhatsApp template.</li><li>Contact replies → 24 h window opens → AI chat continues and qualifies.</li><li>No reply → retry call after 3 h, up to max attempts, inside hours.</li><li>All attempts fail → stage "Unreachable", Warm nurture template after 3 days.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Flow C · Lead arrives at 23:10</h4>
+      <ul><li>Call blocked by hours → WhatsApp template sent now ("we'll call you at 9").</li><li>Call scheduled for 09:00 next allowed day.</li><li>If the contact replies at night, AI chat qualifies them; the morning call is skipped if already qualified.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Flow D · "Call me tomorrow at 6"</h4>
+      <ul><li>AI extracts the callback time → <code>callback.requested</code>.</li><li><code>schedule_callback</code> sets the call for 18:00 next day (moved if outside hours).</li><li>WhatsApp confirmation sent. The callback call opens with "As promised…".</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Flow E · Contact says STOP</h4>
+      <ul><li>Keyword detected (or "don't call me" on a voice call) → consent withdrawn.</li><li>All pending steps cancelled; contact added to suppression list.</li><li>One confirmation message; no further contact on any channel.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Flow F · Lead calls back</h4>
+      <ul><li>Inbound call to the business number → OmniDimension asks <code>/api/voice/lookup</code>.</li><li>Platform returns name, last conversation, known answers.</li><li>Agent continues from where it left off; results processed as in Flow A.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">Flow G · Rep takes over chat</h4>
+      <ul><li>Rep replies in the inbox → AI paused for that conversation.</li><li>Rep clicks "Hand back" (or 24 h passes) → AI resumes the Playbook.</li><li>Every message stays in the timeline.</li></ul></div>
+  </div>
+  <div class="card avoid" style="margin-top:10px"><h4 style="margin-top:0">Flow H · Hiring position (same engine)</h4>
+    <ul><li>CVs arrive via email intake or CSV → AI reads each CV into fields → match score against the job description.</li><li>Top matches → WhatsApp intro → AI screening call (experience, CTC, notice, interest) → outcome.</li><li>Positive → AI offers panel slots (resources) → interview booked → reminders → interviewer marks result (stage change).</li><li>When "Joined" count reaches the target → <code>goal.reached</code> → polite closure message to the rest → pipeline closed.</li></ul>
+  </div>
+</div>
+
+<!-- ============ 09 INTEGRATIONS ============ -->
+<div class="section">
+  <div class="kicker">09 · Integrations &amp; webhooks</div>
+  <h2>Every outside connection, one pattern</h2>
+  <div class="callout">
+    <div class="kicker">Webhook rule</div>
+    <div class="q">Verify → store in <code>inbound_event</code> (unique key) → return 200 in under 2 s → process in the worker. Never call providers or AI inside a webhook request.</div>
+  </div>
+
+  <h3>Our endpoints</h3>
+  <table>
+    <thead><tr><th style="width:34%">Endpoint</th><th>Used by</th><th style="width:30%">Security</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET/POST /api/webhooks/meta/leadgen</code></td><td>Meta Lead Ads (page subscription)</td><td>Verify token (GET), <code>X-Hub-Signature-256</code> (POST)</td></tr>
+      <tr><td><code>GET/POST /api/webhooks/meta/whatsapp</code></td><td>WhatsApp messages and statuses</td><td>Verify token, <code>X-Hub-Signature-256</code></td></tr>
+      <tr><td><code>POST /api/webhooks/voice/omnidim</code></td><td>OmniDimension call events / post-call data</td><td>Shared secret or signature</td></tr>
+      <tr><td><code>POST /api/voice/lookup</code></td><td>OmniDimension, inbound caller context</td><td>Shared secret, 500 ms target</td></tr>
+      <tr><td><code>POST /api/intake/form/:key</code></td><td>Website forms</td><td>Per-pipeline key, rate limit, captcha (optional)</td></tr>
+      <tr><td><code>POST /api/intake/webhook/:key</code></td><td>Any system (Zapier, Shopify, portals)</td><td>HMAC signature</td></tr>
+      <tr><td><code>POST /api/intake/email</code></td><td>Inbound email provider</td><td>Provider signature</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Provider interfaces</h3>
+  <table>
+    <thead><tr><th style="width:22%">Interface</th><th>Methods</th><th style="width:22%">MVP adapter</th></tr></thead>
+    <tbody>
+      <tr><td><code>VoiceProvider</code></td><td>syncAgent, startCall, parseWebhook, fetchRecording, lookupHandler</td><td>OmniDimension</td></tr>
+      <tr><td><code>MessagingProvider</code></td><td>sendTemplate, sendText, sendMedia, parseWebhook, syncTemplates, connectAccount</td><td>Meta Cloud API</td></tr>
+      <tr><td><code>LeadSource</code></td><td>connect, listForms, subscribe, fetchLead, backfill</td><td>Meta Graph API</td></tr>
+      <tr><td><code>LLMProvider</code></td><td>generate(structured), embed</td><td>Claude API (embeddings provider set in config)</td></tr>
+      <tr><td><code>Storage</code></td><td>put, signedUrl, delete</td><td>S3-compatible</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Every adapter has a <b>fake</b> implementation used in tests and local development, so the team can build before approvals arrive.</p>
+
+  <div class="avoid"><h3>Accounts and approvals needed (start in week 1)</h3>
+  <table>
+    <thead><tr><th>Item</th><th style="width:20%">Typical wait</th><th style="width:30%">Blocks</th></tr></thead>
+    <tbody>
+      <tr><td>Meta Business Verification + Meta app (Lead Ads + WhatsApp permissions, App Review)</td><td>1–4 weeks</td><td>INT-01–03, WAP-*</td></tr>
+      <tr><td>Meta Tech Provider (Embedded Signup)</td><td>Weeks</td><td>WAP-01 (manual credentials until then)</td></tr>
+      <tr><td>OmniDimension account with API access, Indian numbers (promotional + service), voice cloning</td><td>Confirmed</td><td>VOI-*</td></tr>
+      <tr><td>Claude API, S3-compatible storage, Resend, Sentry, Railway, GitHub</td><td>Same day</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ============ 10 NFR ============ -->
+<div class="section">
+  <div class="kicker">10 · Non-functional requirements</div>
+  <h2>Measurable targets, not wishes</h2>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th style="width:18%">Area</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td class="id">NFR-01</td><td>Speed to lead</td><td>95% of in-hours leads called within 60 s of arrival</td></tr>
+      <tr><td class="id">NFR-02</td><td>Webhooks</td><td>All webhooks acknowledged in &lt; 2 s; zero lost leads (webhook + 15-min backfill)</td></tr>
+      <tr><td class="id">NFR-03</td><td>Web performance</td><td>Dashboard &lt; 3 s; API reads 95th percentile &lt; 800 ms; inbox message visible &lt; 3 s</td></tr>
+      <tr><td class="id">NFR-04</td><td>Load (MVP)</td><td>50 workspaces; burst of 300 leads in 1 minute in one workspace; 100k contacts per workspace; concurrent calls up to the OmniDimension plan limit</td></tr>
+      <tr><td class="id">NFR-05</td><td>Availability</td><td>99.5% monthly for web and webhooks; worker restarts are safe (idempotent steps)</td></tr>
+      <tr><td class="id">NFR-06</td><td>Backups</td><td>Daily backups + point-in-time recovery (7 days); restore drill done before launch</td></tr>
+      <tr><td class="id">NFR-07</td><td>Security</td><td>OWASP Top 10 covered; row-level security; argon2 passwords; secrets only in environment variables; integration credentials encrypted; recordings via signed URLs (15 min); HTTPS only</td></tr>
+      <tr><td class="id">NFR-08</td><td>Observability</td><td>Sentry errors; JSON logs with workspace and request IDs; alerts on queue delay &gt; 2 min, provider error rate &gt; 5%, webhook failures</td></tr>
+      <tr><td class="id">NFR-09</td><td>Privacy</td><td>Personal data masked in logs; only needed data sent to AI; retention and deletion jobs (CMP-06/07)</td></tr>
+      <tr><td class="id">NFR-10</td><td>Usability</td><td>Dark theme in MGRS colours; desktop and tablet for all screens; mobile (360 px) for rep views; English UI</td></tr>
+      <tr><td class="id">NFR-11</td><td>Quality</td><td>TypeScript strict; unit tests for engine, conditions, scoring, dedupe; integration tests for every webhook; Playwright tests for flows A–G; CI blocks merge on failure</td></tr>
+      <tr><td class="id">NFR-12</td><td>Environments</td><td>Local (with fake providers), staging, production; database migrations run automatically on deploy</td></tr>
+      <tr><td class="id">NFR-13</td><td>Portability</td><td>Docker images; no Railway-only features; can move to AWS Mumbai if a client needs data in India</td></tr>
+      <tr><td class="id">NFR-14</td><td>Browsers</td><td>Latest Chrome, Edge, Firefox, Safari; Android Chrome for rep views</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ 11 VALIDATION ============ -->
+<div class="section">
+  <div class="kicker">11 · Industry validation</div>
+  <h2>Checked against 10 industries and 12 real situations</h2>
+  <p class="lead">Before freezing this document, the design was walked through every target industry and real user situation. The result: no industry needs its own module.</p>
+
+  <table>
+    <thead><tr><th style="width:20%">Industry</th><th>What changes (settings only)</th><th style="width:16%">New code?</th></tr></thead>
+    <tbody>
+      <tr><td>Real estate</td><td>Budget / BHK / timeline fields, site-visit resource, brochure</td><td class="ok">None</td></tr>
+      <tr><td>Education / overseas</td><td>Course, country, intake fields; counsellor booking</td><td class="ok">None</td></tr>
+      <tr><td>Clinics / dental</td><td>Symptom field, doctor as resource, after-hours FAQ</td><td class="ok">None</td></tr>
+      <tr><td>Auto showrooms</td><td>Model / finance fields, test-drive car as resource</td><td class="ok">None</td></tr>
+      <tr><td>Home loans / insurance agents</td><td>Eligibility fields, approval for quotes, service purpose</td><td class="ok">None</td></tr>
+      <tr><td>Recruitment</td><td>Candidate / Position labels, CV intake, matching, panel booking, target goal</td><td class="ok">None</td></tr>
+      <tr><td>Interiors</td><td>Founder voice clone, project-size fields</td><td class="ok">None</td></tr>
+      <tr><td>Fitness</td><td>Trial booking, recurring renewals</td><td class="ok">None</td></tr>
+      <tr><td>Digital agencies</td><td>Partner level, client dashboards</td><td class="ok">Screens NEXT</td></tr>
+      <tr><td>D2C order confirmation</td><td>Webhook intake, WhatsApp-first, cost limit</td><td class="ok">None</td></tr>
+      <tr><td>Debt collection</td><td>RBI fair-practice rules</td><td class="warn">Out of scope</td></tr>
+    </tbody>
+  </table>
+
+  <div class="avoid"><h3>Real-user situations covered</h3>
+  <div class="grid2">
+    <div class="card"><ul>
+      <li>Lead at night → WhatsApp now, call at 9 (ENG-05)</li>
+      <li>"Call me tomorrow at 6" (BKG-06)</li>
+      <li>Lead calls back (VOI-10)</li>
+      <li>STOP on WhatsApp or voice (WAP-07, CMP-02)</li>
+      <li>Language switch mid-call (VOI-04, agent languages)</li>
+      <li>Same person from 2 campaigns (INT-09, ENG-08)</li>
+    </ul></div>
+    <div class="card"><ul>
+      <li>Owner edits script mid-campaign (PBK-03, ENG-10)</li>
+      <li>Rep working only on a phone (CRM-09, NTF-01)</li>
+      <li>Manager asks "why Negative?" (AIB-07)</li>
+      <li>Voice provider outage (ENG-06)</li>
+      <li>Meta webhook missed (INT-03)</li>
+      <li>Plan limit reached (USG-03)</li>
+    </ul></div>
+  </div></div>
+
+  <div class="avoid"><h3>Industry standards covered</h3>
+  <table>
+    <thead><tr><th style="width:26%">Standard</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>TRAI commercial calling</td><td>Purpose tag + number by purpose (VOI-09, CMP-04), calling hours (CMP-03), DND check (CMP-05), AI disclosure (VOI-08)</td></tr>
+      <tr><td>DPDP Act 2023 &amp; Rules 2025</td><td>Consent ledger (CMP-01), opt-out (CMP-02), deletion (CMP-06), retention (CMP-07), notice (CMP-08)</td></tr>
+      <tr><td>Meta WhatsApp policy</td><td>Approved templates, 24 h window, opt-in, quality rating (WAP-03/04/10)</td></tr>
+      <tr><td>Meta Lead Ads</td><td>Webhook + backfill (INT-02/03), signature check</td></tr>
+      <tr><td>Web security (OWASP)</td><td>NFR-07, PLT-03/04</td></tr>
+      <tr><td>Responsible AI</td><td>Guardrails, approvals, decision log, no made-up answers (AIB-05/06/07)</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ============ 12 BUILD PLAN ============ -->
+<div class="section">
+  <div class="kicker">12 · Build plan</div>
+  <h2>10 weeks, in-house, with a clear finish line each week</h2>
+  <table>
+    <thead><tr><th style="width:10%">Weeks</th><th>Build</th><th style="width:16%">Requirement IDs</th><th style="width:28%">Done when</th></tr></thead>
+    <tbody>
+      <tr><td><b>1</b></td><td>Repo, CI, Railway staging + production, database schema + RLS, auth, workspaces, roles, Playbook schema + validator, fake providers</td><td>PLT-01–07, NFR-11–13</td><td>Two workspaces cannot see each other's data</td></tr>
+      <tr><td><b>2–3</b></td><td>Intake: form, CSV, webhook, Meta Lead Ads + backfill; dedupe, quality, consent; CRM list, board and lead detail</td><td>INT-01–12, CRM-01–03, CRM-06</td><td>500 contacts imported, no duplicates</td></tr>
+      <tr><td><b>3–5</b></td><td>Engine (state machine, jobs, conditions, hours, retries, cooldown, concurrency); OmniDimension adapter; post-call processing; AI extract / score / summary</td><td>ENG-01–10, VOI-01–11, VOI-13, AIB-01–04, AIB-07–09</td><td>Lead called in &lt; 60 s, scored, summarised</td></tr>
+      <tr><td><b>5–6</b></td><td>WhatsApp: connect, webhooks, templates, 24 h rule, AI chat, inbox, takeover, STOP; knowledge answers; guardrails</td><td>WAP-01–09, CRM-04, AIB-05–06, CMP-01–02</td><td>Unanswered call → WhatsApp qualifies the lead</td></tr>
+      <tr><td><b>7</b></td><td>Assignment, notifications, resources, booking, reminders, callbacks, tasks, accounts, mobile rep view</td><td>CRM-05, CRM-07–10, BKG-01–07, NTF-01–03</td><td>Positive lead reaches rep's phone with context and a booking</td></tr>
+      <tr><td><b>8</b></td><td>Dashboard, funnels, breakdowns, cost per qualified lead, speed metrics, usage and plan limits, compliance jobs</td><td>ANL-01–06, USG-01–04, CMP-03–08</td><td>Dashboard numbers match database counts</td></tr>
+      <tr><td><b>9</b></td><td>Playbook editor, presets (real estate, clinic, hiring), test call / test WhatsApp, knowledge upload, version history</td><td>PBK-01–05</td><td>New client set up in &lt; 1 hour, no developer</td></tr>
+      <tr><td><b>10</b></td><td>Load test, security review, backup restore drill, monitoring alerts, pilot onboarding</td><td>NFR-01–10</td><td>3 pilot clients live</td></tr>
+    </tbody>
+  </table>
+  <p class="small">SHOULD items (PLT-08, INT-07, ENG-11–12, VOI-12, WAP-10, AIB-10–11, CRM-11, NTF-04) are picked up in any week that finishes early.</p>
+
+  <h3>Team ownership</h3>
+  <table>
+    <thead><tr><th style="width:26%">Role</th><th>Owns</th></tr></thead>
+    <tbody>
+      <tr><td><b>Tech lead / full-stack</b></td><td>Architecture, database, RLS, engine, worker, Meta Lead Ads, code reviews, deployments</td></tr>
+      <tr><td><b>Full-stack developer</b></td><td>CRM, inbox, dashboard, Playbook editor, mobile rep view</td></tr>
+      <tr><td><b>AI / integrations developer</b></td><td>OmniDimension, WhatsApp, AI Brain (prompts, extraction, scoring, guardrails), knowledge</td></tr>
+      <tr><td><b>Product owner (founder)</b></td><td>Priorities, pilot clients, acceptance of each week's "done when", weekly call reviews</td></tr>
+      <tr><td><b>Designer (part-time, weeks 1–4)</b></td><td>Screens for CRM, inbox, dashboard, Playbook editor, mobile views</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Definition of done (every ticket)</h3>
+  <ul>
+    <li>Linked to a requirement ID; its "done when" test passes on staging.</li>
+    <li>Unit / integration tests added; CI green; reviewed by another developer.</li>
+    <li>Works for two different presets (proves no industry-specific code).</li>
+    <li>No personal data in logs; permissions checked on the server.</li>
+    <li>Events written to the timeline and audit log where relevant.</li>
+  </ul>
+</div>
+
+<!-- ============ 13 OPEN ITEMS ============ -->
+<div class="section">
+  <div class="kicker">13 · Open items, risks &amp; out of scope</div>
+  <h2>What must be settled, and what could go wrong</h2>
+
+  <h3>Open items (owner: founder)</h3>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th>Item</th><th style="width:20%">Needed by</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>OmniDimension: can each call carry custom context, and does the post-call webhook return structured field values?</td><td>Week 1</td></tr>
+      <tr><td>2</td><td>OmniDimension: inbound caller lookup (call our API before answering) supported?</td><td>Week 1</td></tr>
+      <tr><td>3</td><td>OmniDimension: create/update agents via API; DND check; are numbers and telephony included in the per-minute rate; concurrency cost</td><td>Week 1</td></tr>
+      <tr><td>4</td><td>Name the 3 pilot clients and collect their scripts, questions and FAQs</td><td>Week 2</td></tr>
+      <tr><td>5</td><td>Start Meta Business Verification and app review</td><td>Week 1</td></tr>
+      <tr><td>6</td><td>Legal review of calling hours, AI disclosure text, consent text and privacy notice (TRAI, DPDP)</td><td>Week 6</td></tr>
+      <tr><td>7</td><td>Align plan names across website and documents (Starter / Growth / Full-Funnel / Enterprise)</td><td>Week 2</td></tr>
+      <tr><td>8</td><td>Confirm office address used in documents (Kondapur on website vs Manikonda in investor document)</td><td>Week 2</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Risks</h3>
+  <table>
+    <thead><tr><th style="width:30%">Risk</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Meta approvals take longer than planned</td><td>Build against fake providers; use CSV / form / webhook intake for pilots; manual WhatsApp credentials</td></tr>
+      <tr><td>OmniDimension lacks a needed feature</td><td>Generic agent + per-call context; the <code>VoiceProvider</code> interface lets us switch</td></tr>
+      <tr><td>Voice delay makes calls feel robotic</td><td>Measure in week 3 on real calls; short prompts; tune with OmniDimension</td></tr>
+      <tr><td>AI says something wrong</td><td>Knowledge-only answers, guardrails, approvals, weekly call review with pilots</td></tr>
+      <tr><td>Margin on Growth plan is thin</td><td>Usage limits, WhatsApp-first steps for low-value leads, admin margin report</td></tr>
+      <tr><td>Scope creep</td><td>Anything not in this document goes to the NEXT list unless the founder swaps it for something of equal size</td></tr>
+    </tbody>
+  </table>
+
+  <div class="dark">
+    <div class="kicker">Out of scope for MVP</div>
+    <div class="q">Meta ads management screens · CRM sync · calendar sync · Razorpay · white-label screens · simulator · native apps · debt collection · own telephony/speech stack.</div>
+  </div>
+</div>
+
+<!-- ============ APPENDIX ============ -->
+<div class="section">
+  <div class="kicker">Appendix A · User story traceability</div>
+  <h2>Every investor-document story maps to requirements</h2>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:32%">Story (investor document)</th><th>Covered by</th></tr></thead>
+    <tbody>
+      <tr><td>01</td><td>Leads that went cold overnight</td><td>INT-02, ENG-05, VOI-03, NFR-01</td></tr>
+      <tr><td>02</td><td>"Is this really the owner calling?"</td><td>VOI-07, VOI-08, PBK-04</td></tr>
+      <tr><td>03</td><td>Half the leads never pick up</td><td>Flow B, WAP-05, ENG-06</td></tr>
+      <tr><td>04</td><td>Sales manager drowning in junk leads</td><td>INT-10, AIB-02, AIB-03, CRM-01</td></tr>
+      <tr><td>05</td><td>Rep who walks into every call blind</td><td>AIB-04, CRM-02, CRM-05, NTF-01</td></tr>
+      <tr><td>06</td><td>"Which campaign made me money?"</td><td>INT-11, ANL-01–03</td></tr>
+      <tr><td>07</td><td>Leads that arrive while the office sleeps</td><td>Flow C, AIB-05, ENG-05</td></tr>
+      <tr><td>08</td><td>Lead history that left with the employee</td><td>CRM-02, CRM-04, WAP-01 (business number, not personal phones)</td></tr>
+      <tr><td>09</td><td>Agency that has to prove lead quality</td><td>ANL-01–02, PLT-09 (NEXT), partner data model</td></tr>
+      <tr><td>10</td><td>Busy owner who just wants appointments</td><td>BKG-01–04, WAP-08</td></tr>
+    </tbody>
+  </table>
+
+  <div class="kicker" style="margin-top:18px">Appendix B · Glossary</div>
+  <table>
+    <thead><tr><th style="width:24%">Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Workspace</b></td><td>One client business on the platform; all its data is isolated</td></tr>
+      <tr><td><b>Pipeline</b></td><td>A goal the business is working toward: a project, a position, a campaign</td></tr>
+      <tr><td><b>Playbook</b></td><td>The settings that tell the engine how to work a pipeline (questions, scoring, steps, rules)</td></tr>
+      <tr><td><b>Opportunity</b></td><td>One contact inside one pipeline; the unit the engine moves through steps</td></tr>
+      <tr><td><b>Outcome</b></td><td>Positive / Warm / Negative (names configurable), with a score and a reason</td></tr>
+      <tr><td><b>Step</b></td><td>One rule in a Playbook: when (trigger) + if (condition) + do (action)</td></tr>
+      <tr><td><b>Resource</b></td><td>Anything bookable: a person, room, vehicle, doctor, interview panel</td></tr>
+      <tr><td><b>Purpose</b></td><td>Promotional, service or transactional: decides number series and rules</td></tr>
+      <tr><td><b>24-hour window</b></td><td>WhatsApp rule: free-form messages only within 24 h of the contact's last message</td></tr>
+      <tr><td><b>RLS</b></td><td>Row-level security: the database itself prevents one client seeing another's data</td></tr>
+      <tr><td><b>Idempotent</b></td><td>Running the same thing twice has the same effect as once (no double calls)</td></tr>
+    </tbody>
+  </table>
+
+  
+</div>
+
+</body>
+</html>
