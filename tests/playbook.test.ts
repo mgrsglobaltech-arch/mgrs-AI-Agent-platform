@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { validatePlaybook } from "@/modules/playbook/validator";
 import { PRESETS } from "@/modules/playbook/presets";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests mutate specs freely
+type Loose = Record<string, any>;
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 describe("presets (one engine, many industries)", () => {
@@ -15,7 +17,7 @@ describe("presets (one engine, many industries)", () => {
 });
 
 describe("playbook validation rules", () => {
-  const base = () => clone(PRESETS["real-estate"].spec) as Record<string, any>;
+  const base = () => clone(PRESETS["real-estate"].spec) as Loose;
   const messages = (spec: unknown, ctx = {}) => validatePlaybook(spec, ctx).issues.map((i) => i.message);
 
   it("rejects conditions that use unknown fields", () => {
@@ -47,7 +49,7 @@ describe("playbook validation rules", () => {
     expect(m).toContain('WhatsApp template "nurture" is not approved in this workspace');
   });
   it("requires a target number for target goals", () => {
-    const s = clone(PRESETS.hiring.spec) as Record<string, any>; delete s.goal.target;
+    const s = clone(PRESETS.hiring.spec) as Loose; delete s.goal.target;
     expect(messages(s)).toContain("A target goal needs a number (e.g. 3 hires)");
   });
   it("accepts date triggers on date fields", () => {
